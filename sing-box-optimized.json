@@ -1,0 +1,497 @@
+{
+  "log": {
+    "disabled": false,
+    "level": "error",
+    "output": "/data/user/0/com.boxproxy.box/files/box/run/sing-box.log",
+    "timestamp": true
+  },
+  "ntp": {
+    "enabled": true,
+    "server": "ntp.aliyun.com",
+    "server_port": 123,
+    "interval": "60m"
+  },
+  "http_clients": [
+    {
+      "tag": "proxy_downloader",
+      "headers": {
+        "User-Agent": "sing-box/1.14"
+      },
+      "detour": "🔄 Update"
+    },
+    {
+      "tag": "sources_downloader",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 16; Pixel 10 Pro Build/UPB5.240623.009) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.7457.3 Mobile Safari/537.36"
+      },
+      "detour": "🔄 Update"
+    }
+  ],
+  "providers": [
+    {
+      "type": "remote",
+      "tag": "☁️",
+      "url": "https://i.12.kg/6/8cebf52a631ab8d0801928c98f9550cf",
+      "http_client": "proxy_downloader",
+      "path": "./proxy_provider/provider1.json"
+    }
+  ],
+  "services": [
+    {
+      "type": "api",
+      "listen": "127.0.0.1",
+      "listen_port": 9091,
+      "secret": ""
+    }
+  ],
+  "experimental": {
+    "urltest_unified_delay": true,
+    "clash_api": {
+      "external_controller": "127.0.0.1:9090",
+      "secret": "",
+      "external_ui": "dashboard",
+      "external_ui_download_url": "https://gh-proxy.org/https://github.com/Zephyruso/zashboard/archive/gh-pages.zip",
+      "external_ui_http_client": "sources_downloader",
+      "default_mode": "rule",
+      "access_control_allow_origin": [
+        "*"
+      ],
+      "access_control_allow_private_network": true
+    },
+    "cache_file": {
+      "enabled": true,
+      "store_fakeip": false,
+      "store_dns": true,
+      "path": "cache.db",
+      "cache_size": "20MB"
+    }
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "dns-hosts",
+        "predefined": {
+          "mtalk.google.com": [
+            "142.250.107.188"
+          ],
+          "doh.pub": [
+            "120.53.53.53",
+            "1.12.12.12"
+          ],
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "cloudflare-dns.com": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ]
+        }
+      },
+      {
+        "type": "udp",
+        "tag": "bootstrap",
+        "server": "223.5.5.5"
+      },
+      {
+        "type": "quic",
+        "tag": "aliyun",
+        "server": "dns.alidns.com",
+        "domain_resolver": {
+          "server": "bootstrap",
+          "strategy": "ipv4_only"
+        }
+      },
+      {
+        "type": "https",
+        "tag": "cloudflare",
+        "server": "cloudflare-dns.com",
+        "path": "dns-query",
+        "domain_resolver": {
+          "server": "dns-hosts",
+          "strategy": "ipv4_only"
+        },
+        "detour": "📦 ALL"
+      },
+      {
+        "type": "https",
+        "tag": "google",
+        "server": "dns.google",
+        "path": "dns-query",
+        "domain_resolver": {
+          "server": "dns-hosts",
+          "strategy": "ipv4_only"
+        },
+        "detour": "📦 ALL"
+      },
+      {
+        "type": "group",
+        "tag": "CN",
+        "servers": [
+          "aliyun",
+          "cloudflare"
+        ]
+      },
+      {
+        "type": "group",
+        "tag": "PROXY",
+        "servers": [
+          "google"
+        ]
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.1/16",
+        "inet6_range": "fc00::/18"
+      }
+    ],
+    "rules": [
+      {
+        "domain": [
+          "mtalk.google.com"
+        ],
+        "server": "dns-hosts"
+      },
+      {
+        "clash_mode": "Direct",
+        "server": "CN"
+      },
+      {
+        "clash_mode": "Global",
+        "server": "PROXY"
+      },
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "PROXY"
+      }
+    ],
+    "optimistic": {
+      "enabled": true,
+      "timeout": "3d"
+    },
+    "final": "PROXY",
+    "strategy": "ipv4_only",
+    "cache_capacity": 2048,
+    "cache_ttl": 300,
+    "cache_purge_interval": "12h"
+  },
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "mixed-in",
+      "listen": "::",
+      "listen_port": 7890
+    },
+    {
+      "type": "tproxy",
+      "tag": "tproxy-in",
+      "listen": "::",
+      "listen_port": 9898
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "selector",
+      "tag": "📦 ALL",
+      "outbounds": [
+        "🍹 HK",
+        "🍍 TW",
+        "⛩️ JP",
+        "🎡 SG",
+        "🗽 US",
+        "🗺️ Select"
+      ]
+    },
+    {
+      "type": "selector",
+      "tag": "🔄 Update",
+      "outbounds": [
+        "🇨🇳 CN",
+        "📦 ALL"
+      ]
+    },
+    {
+      "type": "selector",
+      "tag": "🇨🇳 CN",
+      "outbounds": [
+        "DIRECT"
+      ],
+      "use_all_providers": true,
+      "include": "(?i)(cn|China|Chinese|🇨🇳|中国|中|北京|天津|上海|重庆|河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|广东|海南|四川|贵州|云南|陕西|甘肃|青海|新疆|西藏|宁夏|内蒙古|广西|百度)"
+    },
+    {
+      "type": "direct",
+      "tag": "DIRECT",
+      "routing_mark": 255
+    },
+    {
+      "type": "selector",
+      "tag": "🍹 HK",
+      "use_all_providers": true,
+      "outbounds": [
+        "🍹 HK Auto"
+      ],
+      "include": "(?i)(🇭🇰|香港|HK|hk|Hong Kong|HongKong|hongkong)"
+    },
+    {
+      "type": "selector",
+      "tag": "🍍 TW",
+      "outbounds": [
+        "🍍 TW Auto"
+      ],
+      "use_all_providers": true,
+      "include": "(?i)(🇹🇼|台|tw|TW|Taiwan)"
+    },
+    {
+      "type": "selector",
+      "tag": "⛩️ JP",
+      "outbounds": [
+        "⛩️ JP Auto"
+      ],
+      "use_all_providers": true,
+      "include": "(?i)(🇯🇵|日本|JP|jp|Japan)"
+    },
+    {
+      "type": "selector",
+      "tag": "🎡 SG",
+      "outbounds": [
+        "🎡 SG Auto"
+      ],
+      "use_all_providers": true,
+      "include": "(?i)(🇸🇬|新加坡|狮城|SG|sg|Singapore)"
+    },
+    {
+      "type": "selector",
+      "tag": "🗽 US",
+      "outbounds": [
+        "🗽 US Auto"
+      ],
+      "use_all_providers": true,
+      "include": "(?i)(🇺🇸|美|America|US|us|United States)"
+    },
+    {
+      "type": "selector",
+      "tag": "🗺️ Select",
+      "use_all_providers": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🍹 HK Auto",
+      "use_all_providers": true,
+      "include": "(?i)(🇭🇰|香港|HK|hk|Hong Kong|HongKong|hongkong)",
+      "url": "https://cp.cloudflare.com",
+      "interval": "60m",
+      "idle_timeout": "90m",
+      "tolerance": 100,
+      "timeout": "5s"
+    },
+    {
+      "type": "urltest",
+      "tag": "🍍 TW Auto",
+      "use_all_providers": true,
+      "include": "(?i)(🇹🇼|台|tw|TW|Taiwan)",
+      "url": "https://cp.cloudflare.com",
+      "interval": "60m",
+      "idle_timeout": "90m",
+      "tolerance": 100,
+      "timeout": "5s"
+    },
+    {
+      "type": "urltest",
+      "tag": "⛩️ JP Auto",
+      "use_all_providers": true,
+      "include": "(?i)(🇯🇵|日本|JP|jp|Japan)",
+      "url": "https://cp.cloudflare.com",
+      "interval": "60m",
+      "idle_timeout": "90m",
+      "tolerance": 100,
+      "timeout": "5s"
+    },
+    {
+      "type": "urltest",
+      "tag": "🎡 SG Auto",
+      "use_all_providers": true,
+      "include": "(?i)(🇸🇬|新加坡|狮城|SG|sg|Singapore)",
+      "url": "https://cp.cloudflare.com",
+      "interval": "60m",
+      "idle_timeout": "90m",
+      "tolerance": 100,
+      "timeout": "5s"
+    },
+    {
+      "type": "urltest",
+      "tag": "🗽 US Auto",
+      "use_all_providers": true,
+      "include": "(?i)(🇺🇸|美|America|US|us|United States)",
+      "url": "https://cp.cloudflare.com",
+      "interval": "60m",
+      "idle_timeout": "90m",
+      "tolerance": 100,
+      "timeout": "5s"
+    }
+  ],
+  "route": {
+    "default_domain_resolver": {
+      "server": "CN",
+      "strategy": "ipv4_only",
+      "timeout": "3s"
+    },
+    "default_http_client": "sources_downloader",
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "protocol": "dns"
+          },
+          {
+            "port": 53
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "network": "icmp",
+        "outbound": "🇨🇳 CN"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "🇨🇳 CN"
+      },
+      {
+        "clash_mode": "Global",
+        "outbound": "📦 ALL"
+      },
+      {
+        "clash_mode": "Direct",
+        "outbound": "🇨🇳 CN"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "domain_keyword": [
+              "dl-a10b-",
+              "dl-z01a-",
+              "steamcontent",
+              "origin-a",
+              "v6.gh-proxy"
+            ]
+          },
+          {
+            "domain_regex": "^dl-[A-Za-z0-9-]+\\.mypikpak\\.com$"
+          }
+        ],
+        "outbound": "🇨🇳 CN"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "domain_keyword": [
+              "ipv6tracker",
+              "bittorrent",
+              "torrent",
+              "tracker"
+            ]
+          }
+        ],
+        "outbound": "⬇️ Tracker"
+      },
+      {
+        "rule_set": [
+          "adblock",
+          "webrtc"
+        ],
+        "action": "predefined",
+        "rcode": "NOERROR"
+      },
+      {
+        "rule_set": [
+          "private_domain",
+          "cn_domain"
+        ],
+        "outbound": "🇨🇳 CN"
+      },
+      {
+        "rule_set": [
+          "cn_ip",
+          "private_ip"
+        ],
+        "outbound": "🇨🇳 CN"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "adblock",
+        "type": "remote",
+        "format": "binary",
+        "path": "./rule_provider/adblock.srs",
+        "url": "https://v6.gh-proxy.com/https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblocksingbox.srs"
+      },
+      {
+        "tag": "webrtc",
+        "type": "remote",
+        "format": "binary",
+        "path": "./rule_provider/webrtc.srs",
+        "url": "https://v6.gh-proxy.com/https://github.com/xiao4350/sing-box/blob/main/webrtc.srs"
+      },
+      {
+        "tag": "fakeip_filter",
+        "type": "remote",
+        "format": "binary",
+        "path": "./rule_provider/fakeip_filter.srs",
+        "url": "https://v6.gh-proxy.com/https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/singbox/version2/fake-ip-filter.srs"
+      },
+      {
+        "tag": "tracker",
+        "type": "remote",
+        "format": "binary",
+        "path": "./rule_provider/tracker.srs",
+        "url": "https://v6.gh-proxy.com/https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/trackerslist.srs"
+      },
+      {
+        "tag": "cn_domain",
+        "type": "remote",
+        "format": "binary",
+        "path": "./rule_provider/cn_domain.srs",
+        "url": "https://v6.gh-proxy.com/https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/cn.srs"
+      },
+      {
+        "tag": "cn_ip",
+        "type": "remote",
+        "format": "binary",
+        "path": "./rule_provider/cn_ip.srs",
+        "url": "https://v6.gh-proxy.com/https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/cnip.srs"
+      },
+      {
+        "tag": "private_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://v6.gh-proxy.com/https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/private.srs",
+        "path": "./rule_provider/private_domain.srs"
+      },
+      {
+        "tag": "private_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://v6.gh-proxy.com/https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/privateip.srs",
+        "path": "./rule_provider/private_ip.srs"
+      }
+    ],
+    "final": "🐠 Final",
+    "auto_detect_interface": false,
+    "find_process": false
+  }
+}
